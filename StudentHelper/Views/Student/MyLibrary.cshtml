@@ -1,0 +1,167 @@
+﻿@model IEnumerable<StudentHelper.Models.File>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملفاتي - مساعد الطالب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/library.css" />
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-folder-open"></i> مكتبتي</h1>
+            <p>إدارة ملفاتك الدراسية بكل سهولة</p>
+        </div>
+
+        <div class="controls">
+            <input type="text" class="search-box" placeholder="🔍 ابحث في ملفاتك..." id="searchInput">
+            <div class="custom-select-wrapper">
+                <div class="custom-select">
+                    <div class="custom-select__trigger">
+                        <span>جميع الملفات</span>
+                        <div class="arrow"></div>
+                    </div>
+                    <div class="custom-options">
+                        <span class="custom-option selected" data-value="all">جميع الملفات</span>
+                        <span class="custom-option" data-value="dousat">دوسيات</span>
+                        <span class="custom-option" data-value="lectures">محاضرات</span>
+                        <span class="custom-option" data-value="exams">امتحانات</span>
+                        <span class="custom-option" data-value="slides">سلايدات</span>
+                        <span class="custom-option" data-value="others">أخرى</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="files-grid">
+            @foreach (var file in Model)
+            {
+                <div class="file-card">
+                    <div class="file-type-badge">
+                        @file.type
+                    </div>
+                    <div class="file-icon pdf">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="file-info">
+                        <h3>@file.name</h3>
+                    </div>
+                    <div class="file-meta">
+
+                        <div class="meta-info">
+                            <div class="info-item"><i class="fas fa-tag"></i> @file.Cours.course_name</div>
+                            <div class="info-item"><i class="fas fa-calendar"></i> @file.uploadAt.ToString("dd/MM/yyyy")</div>
+                        </div>
+                        <div class="file-actions">
+                            <a href="@Url.Content(file.path)" download="" class="action-btn" title="تحميل"><i class="fas fa-download"></i></a>
+                            <a href="@Url.Content(file.path)" target="_blank" class="action-btn" title="فتح"><i class="fas fa-eye"></i></a>
+                            <form method="post" action="@Url.Action("deletfromlibrary" ,"Student")" class="ajax-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@file.Id" />
+                                <button type="submit" class="action-btn ajax-form" title="حذف"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+
+
+    <button class="upload-btn" title="اضف ملف جديد">
+        <a href="~/Search/search" title="اضف ملف جديد">
+            <i class="fas fa-plus"></i>
+        </a>
+    </button>
+
+
+
+
+    <script>
+        let currentFileType = 'all';
+        const searchInput = document.getElementById('searchInput');
+
+        // 1. فتح وإغلاق القائمة المنسدلة عند الضغط عليها
+        document.querySelector('.custom-select-wrapper').addEventListener('click', function (e) {
+            this.querySelector('.custom-select').classList.toggle('open');
+            e.stopPropagation();
+        });
+
+        // 2. اختيار عنصر من القائمة وتحديث نص الفلتر وإعادة تشغيل الفلترة اللحظية
+        for (const option of document.querySelectorAll(".custom-option")) {
+            option.addEventListener('click', function (e) {
+                if (!this.classList.contains('selected')) {
+                    const selectedOption = this.parentNode.querySelector('.custom-option.selected');
+                    if (selectedOption) {
+                        selectedOption.classList.remove('selected');
+                    }
+                    this.classList.add('selected');
+                    this.closest('.custom-select').querySelector('.custom-select__trigger span').textContent = this.textContent;
+
+                    currentFileType = this.getAttribute('data-value');
+                    filterFilesLive();
+                }
+            });
+        }
+
+        // 3. إغلاق القائمة المنسدلة تلقائياً إذا ضغط المستخدم خارجها
+        window.addEventListener('click', function (e) {
+            const select = document.querySelector('.custom-select');
+            if (select && !select.contains(e.target)) {
+                select.classList.remove('open');
+            }
+        });
+
+        // 4. الاستماع للكتابة في خانة البحث لتشغيل الفلترة
+        searchInput.addEventListener('input', filterFilesLive);
+
+        // 5. دالة الفلترة المتطورة (البحث باسم الملف أو اسم المادة)
+        function filterFilesLive() {
+            const searchText = searchInput.value.toLowerCase().trim(); // النص الذي يكتبه الطالب
+            const fileCards = document.querySelectorAll('.file-card'); // جميع كروت الملفات
+
+            fileCards.forEach(card => {
+                // أ) جلب اسم الملف من داخل الكرت
+                const fileName = card.querySelector('.file-info h3').textContent.toLowerCase();
+
+                // ب) جلب اسم المادة (نبحث عن أول عنصر يحتوي على أيقونة التاج fa-tag داخل الـ meta-info)
+                const courseNameElement = card.querySelector('.meta-info .info-item');
+                const courseName = courseNameElement ? courseNameElement.textContent.toLowerCase() : '';
+
+                // ج) جلب نوع الملف من البادج
+                const fileTypeBadge = card.querySelector('.file-type-badge').textContent.trim();
+
+                // التعديل الأساسي: شرط مطابقة البحث الآن يفحص (اسم الملف يحتوي على النص) أو (اسم المادة يحتوي على النص)
+                const matchesSearch = fileName.includes(searchText) || courseName.includes(searchText);
+
+                // شرط مطابقة نوع الملف المختار من القائمة
+                let matchesType = false;
+                if (currentFileType === 'all') {
+                    matchesType = true;
+                } else if (currentFileType === 'dousat' && fileTypeBadge.includes('دوسيات')) {
+                    matchesType = true;
+                } else if (currentFileType === 'lectures' && fileTypeBadge.includes('محاضرات')) {
+                    matchesType = true;
+                } else if (currentFileType === 'exams' && fileTypeBadge.includes('امتحانات')) {
+                    matchesType = true;
+                } else if (currentFileType === 'slides' && fileTypeBadge.includes('سلايدات')) {
+                    matchesType = true;
+                } else if (currentFileType === 'others') {
+                    matchesType = !['دوسيات', 'محاضرات', 'امتحانات', 'سلايدات'].some(el => fileTypeBadge.includes(el));
+                }
+
+                // تطبيق الفلترة: إظهار الكرت إذا طابق البحث (ملف أو مادة) ومع نوع الملف المختار
+                if (matchesSearch && matchesType) {
+                    card.style.display = "block";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+    </script>
+</body>
+</html>

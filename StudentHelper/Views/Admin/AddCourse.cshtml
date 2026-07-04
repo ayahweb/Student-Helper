@@ -1,0 +1,161 @@
+﻿@model IEnumerable<StudentHelper.Models.Cours>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الطالب - إدارة المساقات</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/addcourse.css" />
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+
+        <div class="dashboard-sidebar">
+            <div class="modern-glass-card">
+                <div class="card-icon-header" style="color : white">
+                    <i class="fas fa-book-open"></i>
+                </div>
+
+                <h2>إضافة مساق جديد</h2>
+                <p class="card-subtitle">قم بتعبئة البيانات الأساسية لتسجيل المساق في النظام</p>
+
+                @using (Html.BeginForm("AddCourse", "Admin", FormMethod.Post, new { @class = "ajax-form" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="custom-input-group">
+                        <label><i class="fas fa-bookmark"></i> اسم المساق الدراسي</label>
+                        <input type="text" name="courseName" placeholder="مثال: برمجة الويب، قواعد البيانات..." required />
+                    </div>
+
+                    <div class="custom-input-group">
+                        <label><i class="fas fa-hashtag"></i> رمز المساق (Course Code)</label>
+                        <input type="text" name="courseCode" placeholder="مثال: 06201204..." required />
+                    </div>
+
+                    <button type="submit" class="action-submit-btn">
+                        <i class="fas fa-plus"></i> إدراج المساق الآن
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="dashboard-main-content">
+            <div class="modern-glass-card">
+                <div class="table-header-area">
+                    <div class="table-title-meta">
+                        <h3><i class="fas fa-layer-group"></i> المساقات المدرجة بالنظام</h3>
+                        <p>تعديل أو حذف المساقات الاكاديمية</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive-wrapper">
+                    <table class="modern-data-table">
+                        <thead>
+                            <tr>
+                                <th>رمز المساق</th>
+                                <th>اسم المساق الدراسي</th>
+                                <th style="text-align: center;">إجراءات التحكم</th>
+                            </tr>
+                        </thead>
+                        <tbody id="files-container-dynamic">
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var course in Model)
+                                {
+                                    <tr>
+                                        <td class="code-badge">@course.course_num</td>
+                                        <td class="course-title-cell">@course.course_name</td>
+                                        <td>
+                                            <div class="table-action-flex">
+                                                <button class="control-btn btn-trigger-edit" onclick="openEditModal('@course.Id', '@course.course_name', '@course.course_num')">
+                                                    <i class="fas fa-pen"></i> تعديل
+                                                </button>
+
+                                                @using (Html.BeginForm("DeleteCourse", "Admin", new { id = course.Id }, FormMethod.Post, new { @class = "ajax-form delete-form" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="control-btn btn-trigger-delete">
+                                                        <i class="fas fa-trash-alt"></i> حذف
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" style="text-align: center; color: rgba(255,255,255,0.5); padding: 30px;">
+                                        <i class="fas fa-folder-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                                        لا يوجد مساقات مدرجة في قاعدة البيانات حالياً.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="editCourseModal" class="dashboard-popup-modal">
+        <div class="popup-modal-content">
+            <div class="modal-close-bar" onclick="closeEditModal()">
+                <i class="fas fa-times"></i>
+            </div>
+            <h3><i class="fas fa-sliders-h"></i> تحديث بيانات المساق</h3>
+
+            @using (Html.BeginForm("EditCourse", "Admin", FormMethod.Post, new { @class = "ajax-form" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="editCourseId" name="id" />
+
+                <div class="custom-input-group">
+                    <label>اسم المساق المعدل</label>
+                    <input type="text" id="editCourseName" name="courseName" required />
+                </div>
+
+                <div class="custom-input-group">
+                    <label>رمز المساق المعدل</label>
+                    <input type="text" id="editCourseCode" name="courseCode" required />
+                </div>
+
+                <div class="modal-buttons-group">
+                    <button type="submit" class="action-submit-btn btn-save-changes">حفظ التغييرات</button>
+                    <button type="button" class="action-submit-btn btn-dismiss" onclick="closeEditModal()">إلغاء</button>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script>
+        // دالة لفتح نافذة التعديل وتعبئتها بالبيانات القادمة من قاعدة البيانات
+        function openEditModal(id, name, code) {
+            document.getElementById('editCourseId').value = id;
+            document.getElementById('editCourseName').value = name;
+            document.getElementById('editCourseCode').value = code;
+            document.getElementById('editCourseModal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editCourseModal').classList.remove('active');
+        }
+
+        // إغلاق المودال عند الضغط في أي مكان خارج الكرت الزجاجي
+        window.onclick = function (event) {
+            var modal = document.getElementById('editCourseModal');
+            if (event.target == modal) {
+                modal.classList.remove('active');
+            }
+        }
+    </script>
+
+</body>
+</html>

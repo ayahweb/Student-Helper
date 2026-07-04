@@ -1,0 +1,144 @@
+﻿@model IEnumerable<StudentHelper.Models.Issue>
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الطالب - الأسئلة الواردة</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/issues.css" />
+    
+   
+</head>
+<body>
+
+    <div class="admin-wrapper">
+        
+        <div class="issues-sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fa-solid fa-inbox"></i>الأسئلة <span>الواردة</span></h3>
+            </div>
+
+            <div class="issues-list">
+                @if (Model != null && Model.Any())
+                {
+                    var isFirst = true;
+                    foreach (var item in Model)
+                    {
+                       
+                        var hasFile = !string.IsNullOrEmpty(item.attachedFile) ? "true" : "false";
+                        var filePath = !string.IsNullOrEmpty(item.attachedFile) ? Url.Content("~/Uploads/" + item.attachedFile) : "";
+
+                        <div class="sidebar-card @(isFirst ? "active" : "")" 
+                             onclick="showIssue('@item.ID', '@item.user.user_name', '@Html.Raw(HttpUtility.JavaScriptStringEncode(item.issueText))', '@item.CreatedAt', @hasFile, '@filePath', this)">
+                            <div class="card-info">
+                                <span class="student-num">👤 @item.user.user_name</span>
+                                <span class="issue-date">@item.CreatedAt</span>
+                            </div>
+                            <div class="issue-content-wrapper" style="display:flex; align-items:center; justify-content:space-between;">
+                                <div class="issue-snippet">@item.issueText</div>
+                                @if (!string.IsNullOrEmpty(item.attachedFile))
+                                {
+                                    <span class="file-indicator"><i class="fas fa-paperclip"></i> مرفق</span>
+                                }
+                            </div>
+                        </div>
+                        isFirst = false;
+                    }
+                }
+                else
+                {
+                    <div class="empty-preview" style="padding-top: 50px;">
+                        <p>لا توجد أسئلة حالياً</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="main-preview-panel">
+            @if (Model != null && Model.Any())
+            {
+                var firstItem = Model.First();
+                <div class="active-issue-container" id="previewContainer">
+                    
+                    <div class="preview-header">
+                        <div class="preview-title" id="pTitle">مراجعة سؤال: @firstItem.user.user_name</div>
+                        <div class="preview-date-badge" id="pDate"><i class="far fa-clock"></i> @firstItem.CreatedAt</div>
+                    </div>
+
+                    <div style="font-size:0.85rem; color:#666; margin-bottom:8px; font-weight:600;">نص المشكلة أو السؤال:</div>
+                    <div class="issue-full-box" id="pText">
+                        @firstItem.issueText
+                    </div>
+
+                    <div class="attachment-box" id="pAttachmentBox" style="@(string.IsNullOrEmpty(firstItem.attachedFile) ? "display:none;" : "")">
+                        <div class="attachment-info">
+                            <i class="fas fa-file-arrow-down"></i>
+                            <div>
+                                <div style="font-weight: 700;">ملف مرفق مدعم</div>
+                                <span style="font-size:0.8rem; color:#777;" id="pFileName">انقر لمعاينة أو تنزيل المرفق</span>
+                            </div>
+                        </div>
+                        <a href="@(!string.IsNullOrEmpty(firstItem.attachedFile) ? Url.Content("~/Uploads/" + firstItem.attachedFile) : "#")" class="btn-download" id="pDownloadBtn" target="_blank">
+                            <i class="fas fa-download"></i> فتح المرفق
+                        </a>
+                    </div>
+
+                    @using (Html.BeginForm("AddReply", "Admin", FormMethod.Post, new { id = "replyForm", @class = "reply-form-wrapper" }))
+                    {
+                        <input type="hidden" name="issueID" id="pIssueID" value="@firstItem.ID" />
+
+                        <span style="font-size:0.85rem; color:#666; font-weight:600;">كتابة الإجابة أو التوجيه المعرفي:</span>
+                        <textarea name="content" class="reply-textarea" placeholder="اكتب ردا للطالب..." required></textarea>
+                        
+                        <button type="submit" class="btn-premium-send">
+                            <i class="fas fa-paper-plane"></i> إرسال الرد واعتماده
+                        </button>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="empty-preview">
+                    <i class="fas fa-inbox"></i>
+                    <p>صندوق الأسئلة فارغ تماماً</p>
+                </div>
+            }
+        </div>
+
+    </div>
+
+    <script>
+        function showIssue(id, user_name , issueText, dateText, hasFile, filePath, element) {
+            // إزالة الكلاس الفعال من الكرت القديم وتثبيته على الجديد
+            document.querySelectorAll('.sidebar-card').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+
+            // تأثير الـ Fade In السلس للمحتوى الجديد
+            const container = document.getElementById('previewContainer');
+            container.style.animation = 'none';
+            container.offsetHeight; 
+            container.style.animation = 'fadeIn 0.3s ease-out';
+
+            // تحديث العناوين والنصوص
+            document.getElementById('pTitle').innerText = 'مراجعة سؤال: ' + user_name;
+            document.getElementById('pDate').innerHTML = '<i class="far fa-clock"></i> ' + dateText;
+            document.getElementById('pText').innerText = issueText;
+            document.getElementById('pIssueID').value = id;
+
+            // التحكم في صندوق الملفات المرفقة
+            const attachBox = document.getElementById('pAttachmentBox');
+            if (hasFile) {
+                attachBox.style.display = 'flex';
+                document.getElementById('pDownloadBtn').href = filePath;
+            } else {
+                attachBox.style.display = 'none';
+            }
+        }
+    </script>
+
+</body>
+</html>

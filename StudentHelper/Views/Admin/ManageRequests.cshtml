@@ -1,0 +1,112 @@
+﻿@model IEnumerable<StudentHelper.Models.request>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الطالب</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/requests.css" />
+</head>
+<body>
+
+    <div class="admin-wrapper">
+
+        <div class="requests-sidebar">
+            <div class="sidebar-header">
+                <h3>طلبات <span>الانضمام</span></h3>
+            </div>
+
+            <div class="requests-list">
+                @if (Model != null && Model.Any())
+                {
+                    var isFirst = true;
+                    foreach (var item in Model)
+                    {
+                        <div class="sidebar-card @(isFirst ? "active" : "")" onclick="showRequest('@item.id', '@item.user.user_name', '@Html.Raw(HttpUtility.JavaScriptStringEncode(item.cv))', '@item.createdat.Value.ToShortDateString()', this)">
+                            <div class="card-info">
+                                <span class="student-num">@item.user.user_name</span>
+                                <span class="req-date">@item.createdat.Value.ToShortDateString()</span>
+                            </div>
+                            <div class="cv-snippet">@item.cv</div>
+                        </div> isFirst = false;
+                    }
+                }
+                else
+                {
+                    <div class="empty-preview" style="padding-top: 50px;">
+                        <p>لا توجد طلبات</p>
+                    </div>}
+            </div>
+        </div>
+
+        <div class="main-preview-panel">
+            @if (Model != null && Model.Any())
+            {
+                var firstItem = Model.First();
+                <div class="active-request-container" id="previewContainer">
+
+                    <div class="preview-header">
+                        <div class="preview-title" id="pTitle">مراجعة طلب:  @firstItem.user.user_name (رقم الطالب :@firstItem.userid)</div>
+                        <div class="preview-date-badge" id="pDate"><i class="far fa-calendar"></i> @firstItem.createdat.Value.ToShortDateString()</div>
+                    </div>
+
+                    <div style="font-size:0.85rem; color:#666; margin-bottom:8px; font-weight:600;">المؤهلات والخبرات المقدمة:</div>
+                    <div class="cv-full-box" id="pCv">
+                        @firstItem.cv
+                    </div>
+
+                    <div class="actions-footer">
+                        @using (Html.BeginForm("ApproveRequests", "Admin", new { id = firstItem.id }, FormMethod.Post, new { @class = "action-form", id = "approveForm" }))
+                        {
+                            <button type="submit" class="btn-premium btn-approve-premium">
+                                <i class="fas fa-check"></i> اعتماد وترقية الطالب
+                            </button>}
+
+                        @using (Html.BeginForm("RejectRequests", "Admin", new { id = firstItem.id }, FormMethod.Post, new { @class = "action-form", id = "rejectForm" }))
+                        {
+                            <button type="submit" class="btn-premium btn-reject-premium">
+                                <i class="fas fa-times"></i> رفض الطلب
+                            </button>}
+                    </div>
+
+                </div> }
+            else
+            {
+                <div class="empty-preview">
+                    <i class="fas fa-folder-open"></i>
+                    <p>صندوق الوارد فارغ تماماً حالياً</p>
+                </div>  }
+        </div>
+
+    </div>
+
+
+
+
+    <script>
+        function showRequest(id, user_name , cvText, dateText, element) {
+            // إزالة الـ active من الكرت القديم
+            document.querySelectorAll('.sidebar-card').forEach(c => c.classList.remove('active'));
+            // إضافة الـ active للكرت الحالي
+            element.classList.add('active');
+
+            // تحديث بيانات لوحة العرض فوراً بـ Animation ناعم
+            const container = document.getElementById('previewContainer');
+            container.style.animation = 'none';
+            container.offsetHeight; // Trigger reflow
+            container.style.animation = 'fadeIn 0.3s ease-out';
+
+            document.getElementById('pTitle').innerText = 'مراجعة طلب: ' + user_name;
+            document.getElementById('pDate').innerHTML = '<i class="far fa-calendar"></i> ' + dateText;
+            document.getElementById('pCv').innerText = cvText;
+
+            // تحديث أكشن الـ Form للموافقة والرفض بالـ ID الجديد
+            document.getElementById('approveForm').action = '/Admin/ApproveRequests/' + id;
+            document.getElementById('rejectForm').action = '/Admin/RejectRequests/' + id;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الطالب</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/issueStyle.css" />
+</head>
+<body>
+    <div class="main-container">
+        <div class="form-box">
+            <div class="header-section">
+                <div class="icon-title">
+                    <span class="question-icon">؟</span>
+                </div>
+                <h2>أواجه مشكلة </h2>
+                <p class="subtitle">أرسل مشكلتك هنا وسيقوم أحد المعلمين المساعدين بالرد عليك في أقرب وقت.</p>
+            </div>
+
+            <form action="@Url.Action("CreateIssue", "Student")" method="POST" enctype="multipart/form-data" class="problem-form">
+
+                <div class="input-group">
+                    <label for="problem-details">تفاصيل المشكلة أو السؤال</label>
+                    <textarea id="problem-details" name="issueText" rows="6" placeholder="اكتب تفاصيل مشكلتك هنا بشكل واضح..." required></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>إرفاق صورة أو ملف توضيحي (اختياري)</label>
+                    <div class="file-drop-area">
+                        <input type="file" id="file-upload" name="fileMorfq" class="file-input" onchange="updateFileName()">
+                        <div class="file-dummy">
+                            <span class="success" id="success-msg" style="display:none;">تم اختيار الملف بنجاح!</span>
+                            <span class="default" id="default-msg">اضغط هنا لاختيار الملف (الحد الأقصى 200 ميجابايت)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">إرسال المشكلة الآن</button>
+            </form>
+        </div>
+    </div>
+
+
+
+
+
+    <script>
+        function updateFileName() {
+            const fileInput = document.getElementById('file-upload');
+            const successMsg = document.getElementById('success-msg');
+            const defaultMsg = document.getElementById('default-msg');
+
+            if (fileInput.files.length > 0) {
+                successMsg.innerText = "تم اختيار: " + fileInput.files[0].name;
+                successMsg.style.display = "block";
+                defaultMsg.style.display = "none";
+            } else {
+                successMsg.style.display = "none";
+                defaultMsg.style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>

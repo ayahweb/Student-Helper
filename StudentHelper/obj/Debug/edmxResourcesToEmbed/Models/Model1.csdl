@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="mysiteModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+  <EntityType Name="Cours">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="course_name" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="course_num" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <NavigationProperty Name="Files" Relationship="mysiteModel.FK_Files_Courses" FromRole="Cours" ToRole="File" />
+  </EntityType>
+  <EntityType Name="sysdiagram">
+    <Key>
+      <PropertyRef Name="diagram_id" />
+    </Key>
+    <Property Name="name" Type="String" MaxLength="128" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="principal_id" Type="Int32" Nullable="false" />
+    <Property Name="diagram_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="version" Type="Int32" />
+    <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
+  </EntityType>
+  <EntityContainer Name="mysiteEntities" annotation:LazyLoadingEnabled="true">
+    <EntitySet Name="Courses" EntityType="Self.Cours" />
+    <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagram" />
+    <EntitySet Name="Replies" EntityType="mysiteModel.Reply" />
+    <EntitySet Name="requests" EntityType="mysiteModel.request" />
+    <EntitySet Name="users" EntityType="mysiteModel.user" />
+    <AssociationSet Name="FK_Replies_users" Association="mysiteModel.FK_Replies_users">
+      <End Role="user" EntitySet="users" />
+      <End Role="Reply" EntitySet="Replies" />
+    </AssociationSet>
+    <AssociationSet Name="FK_requests_users" Association="mysiteModel.FK_requests_users">
+      <End Role="user" EntitySet="users" />
+      <End Role="request" EntitySet="requests" />
+    </AssociationSet>
+    <EntitySet Name="Issues" EntityType="mysiteModel.Issue" />
+    <AssociationSet Name="FK_Issues_users1" Association="mysiteModel.FK_Issues_users1">
+      <End Role="user" EntitySet="users" />
+      <End Role="Issue" EntitySet="Issues" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Replies_Issues" Association="mysiteModel.FK_Replies_Issues">
+      <End Role="Issue" EntitySet="Issues" />
+      <End Role="Reply" EntitySet="Replies" />
+    </AssociationSet>
+    <EntitySet Name="Files" EntityType="mysiteModel.File" />
+    <AssociationSet Name="FK_Files_Courses" Association="mysiteModel.FK_Files_Courses">
+      <End Role="Cours" EntitySet="Courses" />
+      <End Role="File" EntitySet="Files" />
+    </AssociationSet>
+    <AssociationSet Name="Library" Association="mysiteModel.Library">
+      <End Role="File" EntitySet="Files" />
+      <End Role="user" EntitySet="users" />
+    </AssociationSet>
+  </EntityContainer>
+  <EntityType Name="Reply">
+    <Key>
+      <PropertyRef Name="replayID" />
+    </Key>
+    <Property Name="replayID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="content" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="CreatedAt" Type="DateTime" Precision="3" />
+    <Property Name="userid" Type="Int32" />
+    <Property Name="issueID" Type="Int32" />
+    <NavigationProperty Name="user" Relationship="mysiteModel.FK_Replies_users" FromRole="Reply" ToRole="user" />
+    <NavigationProperty Name="Issue" Relationship="mysiteModel.FK_Replies_Issues" FromRole="Reply" ToRole="Issue" />
+  </EntityType>
+  <EntityType Name="request">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="userid" Type="Int32" Nullable="false" />
+    <Property Name="cv" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="status" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="createdat" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="user" Relationship="mysiteModel.FK_requests_users" FromRole="request" ToRole="user" />
+  </EntityType>
+  <EntityType Name="user">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="user_name" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="email" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="password" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="role" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="Replies" Relationship="mysiteModel.FK_Replies_users" FromRole="user" ToRole="Reply" />
+    <NavigationProperty Name="requests" Relationship="mysiteModel.FK_requests_users" FromRole="user" ToRole="request" />
+    <NavigationProperty Name="Issues" Relationship="mysiteModel.FK_Issues_users1" FromRole="user" ToRole="Issue" />
+    <NavigationProperty Name="Files" Relationship="mysiteModel.Library" FromRole="user" ToRole="File" />
+  </EntityType>
+  <Association Name="FK_Replies_users">
+    <End Type="mysiteModel.user" Role="user" Multiplicity="0..1" />
+    <End Type="mysiteModel.Reply" Role="Reply" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="user">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="Reply">
+        <PropertyRef Name="userid" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_requests_users">
+    <End Type="mysiteModel.user" Role="user" Multiplicity="1" />
+    <End Type="mysiteModel.request" Role="request" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="user">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="request">
+        <PropertyRef Name="userid" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="Issue">
+    <Key>
+      <PropertyRef Name="ID" />
+    </Key>
+    <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="issueText" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="userID" Type="Int32" Nullable="false" />
+    <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="attachedFile" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <NavigationProperty Name="user" Relationship="mysiteModel.FK_Issues_users1" FromRole="Issue" ToRole="user" />
+    <NavigationProperty Name="Replies" Relationship="mysiteModel.FK_Replies_Issues" FromRole="Issue" ToRole="Reply" />
+  </EntityType>
+  <Association Name="FK_Issues_users1">
+    <End Type="mysiteModel.user" Role="user" Multiplicity="1" />
+    <End Type="mysiteModel.Issue" Role="Issue" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="user">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="Issue">
+        <PropertyRef Name="userID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Replies_Issues">
+    <End Type="mysiteModel.Issue" Role="Issue" Multiplicity="0..1" />
+    <End Type="mysiteModel.Reply" Role="Reply" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Issue">
+        <PropertyRef Name="ID" />
+      </Principal>
+      <Dependent Role="Reply">
+        <PropertyRef Name="issueID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="File">
+    <Key>
+      <PropertyRef Name="Id" />
+    </Key>
+    <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="type" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="path" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="size" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="uploadAt" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="course_id" Type="Int32" Nullable="false" />
+    <Property Name="user_id" Type="Int32" Nullable="false" />
+    <NavigationProperty Name="Cours" Relationship="mysiteModel.FK_Files_Courses" FromRole="File" ToRole="Cours" />
+    <NavigationProperty Name="users" Relationship="mysiteModel.Library" FromRole="File" ToRole="user" />
+  </EntityType>
+  <Association Name="FK_Files_Courses">
+    <End Type="mysiteModel.Cours" Role="Cours" Multiplicity="1" />
+    <End Type="mysiteModel.File" Role="File" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Cours">
+        <PropertyRef Name="Id" />
+      </Principal>
+      <Dependent Role="File">
+        <PropertyRef Name="course_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="Library">
+    <End Type="mysiteModel.File" Role="File" Multiplicity="*" />
+    <End Type="mysiteModel.user" Role="user" Multiplicity="*" />
+  </Association>
+</Schema>

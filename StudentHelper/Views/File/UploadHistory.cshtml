@@ -1,0 +1,71 @@
+﻿@model IEnumerable<StudentHelper.Models.File>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الطالب</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/history.css" />
+</head>
+<body>
+    <div class="history-container">
+        <div class="history-header">
+            <h1>
+                <i class="fas fa-history"></i> سجل الملفات المرفوعة
+            </h1>
+        </div>
+
+        <div class="history-card">
+            <table class="custom-history-table">
+                <thead>
+                    <tr>
+                        <th>اسم الملف</th>
+                        <th>النوع</th>
+                        <th>المادة</th>
+                        <th>تاريخ الرفع</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+        <tr id="row-@item.Id">
+            <td class="file-info-cell">
+                <i class="fas fa-file-pdf"></i>
+                <span class="file-name-text" title="@item.name">@item.name</span>
+            </td>
+            <td>
+                <span class="type-badge">@item.type</span>
+            </td>
+            <td class="course-text">@item.Cours.course_name</td>
+            <td class="date-text">
+                @item.uploadAt.ToString("dd/MM/yyyy")
+            </td>
+            <td class="actions-cell">
+                <div class="actions-wrapper" style="display: flex; gap: 8px; justify-content: center; align-items: center;">
+
+                    <a href="@Url.Content(item.path)" target="_blank" class="view-history-btn" title="عرض الملف">
+                        <i class="fas fa-eye"></i>
+                    </a>
+
+                    <form action="@Url.Action("deletfile", "Admin")" method="post" class="ajax-form delete-form" style="display:inline; margin:0; padding:0;">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="delete-history-btn" title="حذف الملف" style="border:none; background:none;">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </form>
+
+                </div>
+            </td>
+        </tr>}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</body>
+</html>

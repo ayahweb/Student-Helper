@@ -1,0 +1,132 @@
+﻿@model IEnumerable<StudentHelper.Models.File>
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتائج البحث - مكتبتي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/searchresults.css" />
+</head>
+<body>
+    <div class="container">
+        <button class="back-btn" onclick="history.back()">
+            <i class="fas fa-arrow-right"></i>
+        </button>
+
+        <div class="search-header">
+            <h1>
+                <i class="fas fa-search"></i>
+                نتائج البحث
+            </h1>
+            <div class="search-query" id="searchQuery">
+                @ViewBag.courseName (@ViewBag.num)
+            </div>
+            <div class="results-count">
+                تم العثور على <span id="countNum">@(Model?.Count() ?? 0)</span> نتيجة
+            </div>
+        </div>
+
+        <div class="filters-bar">
+            <div class="filter-group">
+                <a href="@Url.Action("searchResults", new { code = ViewBag.CurrentCode, type = (string)null })"
+                   class="filter-btn @(ViewBag.SelectedType == null || ViewBag.SelectedType == "null" ? "active" : "")">
+                    <i class="fas fa-th"></i> الكل
+                </a>
+                <a href="@Url.Action("searchResults", new { code = ViewBag.CurrentCode, type = "دوسيات" })"
+                   class="filter-btn @(ViewBag.SelectedType == "دوسيات" ? "active" : "")">
+                    <i class="fas fa-folder"></i> دوسيات
+                </a>
+                <a href="@Url.Action("searchResults", new { code = ViewBag.CurrentCode, type = "محاضرات" })"
+                   class="filter-btn @(ViewBag.SelectedType == "محاضرات" ? "active" : "")">
+                    <i class="fas fa-chalkboard-teacher"></i> محاضرات
+                </a>
+                <a href="@Url.Action("searchResults", new { code = ViewBag.CurrentCode, type = "امتحانات" })"
+                   class="filter-btn @(ViewBag.SelectedType == "امتحانات" ? "active" : "")">
+                    <i class="fas fa-clipboard-list"></i> امتحانات
+                </a>
+                <a href="@Url.Action("searchResults", new { code = ViewBag.CurrentCode, type = "سلايدات" })"
+                   class="filter-btn @(ViewBag.SelectedType == "سلايدات" ? "active" : "")">
+                    <i class="fas fa-file-powerpoint"></i> سلايدات
+                </a>
+                <a href="@Url.Action("searchResults", new { code = ViewBag.CurrentCode, type = "اخري" })"
+                   class="filter-btn @(ViewBag.SelectedType == "اخري" ? "active" : "")">
+                    <i class="fas fa-ellipsis-h"></i> أخرى
+                </a>
+            </div>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="results-grid" id="resultsGrid">
+                @foreach (var file in Model)
+                {
+                    <div class="result-card">
+
+                        @if (Session["userRole"] != null && Session["userRole"].ToString() == "أدمن")
+                        {
+                            using (Html.BeginForm("deletfile", "Admin", FormMethod.Post, new { @class = "ajax-form delete-form", style = "position: absolute; top: 15px; left: 15px; z-index: 10; margin:0; padding:0;" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@file.Id" />
+
+                                <button type="submit" class="admin-delete-btn" title="حذف الملف" style="border:none; background:none; cursor:pointer;">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            }
+                        }
+
+                        <div class="file-type-badge">
+                            @file.type
+                        </div>
+
+                        <div class="result-icon">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+
+                        <div class="result-title">@file.name</div>
+
+                        <div class="result-meta">
+                            <div class="meta-info">
+                                <div class="info-item"><i class="fas fa-tag"></i> @ViewBag.courseName</div>
+                                <div class="info-item"><i class="fas fa-calendar"></i> @file.uploadAt.ToString("dd/MM/yyyy")</div>
+                            </div>
+
+                            <div class="card-actions">
+                                <a href="@Url.Content(file.path)" download class="action-btn download-btn-small" title="تحميل">
+                                    <i class="fas fa-download"></i>
+                                </a>
+
+                                <form method="post" action="@Url.Action("AddToLibrary", "Student")" class="ajax-form" style="display:inline;">
+                                    <input type="hidden" name="id" value="@file.Id" />
+                                    <input type="hidden" name="currentCode" value="@ViewBag.CurrentCode" />
+                                    <input type="hidden" name="currentType" value="@ViewBag.SelectedType" />
+
+                                    <button type="submit" class="action-btn library-btn" title="إضافة للمكتبة">
+                                        <i class="far fa-plus"></i>
+                                    </button>
+                                </form>
+
+                                <a href="@Url.Content(file.path)" target="_blank" class="action-btn preview-btn" title="فتح" >
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="no-results" id="noResults" style="display: block;">
+                <i class="fas fa-search"></i>
+                <h2>لا توجد نتائج حالياً</h2>
+                <p>جرب اختيار قسم آخر أو العودة لاحقاً.</p>
+            </div>
+        }
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</body>
+</html>

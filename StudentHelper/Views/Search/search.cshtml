@@ -1,0 +1,113 @@
+﻿@model IEnumerable<StudentHelper.Models.File>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البحث</title>
+    <link rel="stylesheet"
+          href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/search.css">
+</head>
+<body>
+    <div class="search-page-container">
+        <div class="search-header-box">
+            
+            <h1><i class="fas fa-search search-main-icon"></i>  بحث عن مساق </h1>
+        </div>
+
+        <div class="search-form-wrapper">
+            <form action="@Url.Action("search","Search")" method="post" class="custom-search-form">
+                @Html.AntiForgeryToken()
+                <div class="input-group-custom">
+                    <input type="text" name="code" id="code" placeholder="ابحث عن مساق..." class="search-input-field">
+                    <button type="submit" class="btn-search-submit">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="search-info-note">
+            <i class="fas fa-info-circle"></i>
+            جرب البحث باستخدام اسم المساق أو رقمه مثلاً: برمجة ويب 2 أو 06202103
+        </div>
+
+
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="latest-section">
+                <h2 class="section-title">أخر الملفات المضافة</h2>
+                <div class="files-container">
+                    @foreach (var file in Model)
+                    {
+                        <div class="file-row">
+                            <div class="file-main-info">
+                                <div class="file-icon-wrapper">
+                                    <i class="fas fa-file-pdf me-4"></i>
+                                </div>
+                                <div class="text-details">
+                                    <h4 class="file-name">@file.name</h4>
+                                    <span class="course-name"> @file.Cours.course_name</span>
+                                </div>
+
+                            </div>
+
+                            <div class="file-meta">
+                                <span class="file-date">@file.uploadAt.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            <div class="file-action">
+                                <a href="@Url.Action("searchresults" , new { code = file.Cours.course_name , type = file.type})" class="btn-view">عرض</a>
+                            </div>
+
+
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="no-files">
+                <p>لا توجد ملفات مضافة حالياً</p>
+            </div>
+        }
+    </div>
+
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+
+    <script>
+        $(document).ready(function () {
+            $("#code").autocomplete({
+                appendTo: ".search-form-wrapper",
+                source: function (request, response) {
+                    $.ajax({
+                        url: '/Search/Getsuggestions',
+                        type: 'GET',
+                        data: { term: request.term },
+                        success: function (data) {
+                            response(data);
+                        }
+                    });
+                },
+                minLength: 1,
+                select: function (event, ui) {
+                    $("#code").val(ui.item.value);
+                    $(this).parents("form").submit();
+                }
+            });
+        });
+
+
+    </script>
+</body>
+</html>
+
+

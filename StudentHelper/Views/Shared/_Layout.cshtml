@@ -1,0 +1,734 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد الطالب</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/layoutStyle.css" />
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-right">
+
+            <div class="logo-icon">
+                <i class="fas fa-graduation-cap me-2"></i>
+            </div>
+            <h2 class="brand-name">مساعد الطالب</h2>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="~/Home/home">الرئيسية</a></li>
+            <li><a href="@Url.Action("search","Search")">البحث</a></li>
+            <li><a href="~/File/upload">الرفع</a></li>
+            <li><a href="~/Student/CreateIssue">مشكلة ؟</a></li>
+        </ul>
+        <div class="user-menu">
+            <div class="user-icon" onclick="toggleDropdown()">
+                <i class="fas fa-user"></i>
+            </div>
+
+            <div class="my-dropdown" id="dropdownMenu">
+                @if (Session["UserID"] != null)
+                {
+                   
+                    <div class="dropdown-header">
+                        <strong>@Session["UserName"]</strong>
+                        <span>(@Session["userRole"])</span>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    
+                    <a href="~/Student/MyLibrary">
+                        <span class="icon-box purple"><i class="fas fa-book"></i></span>
+                        مكتبتي
+                    </a>
+
+                    <a href="~/Student/MyIssues">
+                        <span class="icon-box red"><i class="fas fa-exclamation-circle"></i></span>
+                        مشكلاتي
+                    </a>
+
+                    if (Session["userRole"]?.ToString() == "معلم مساعد"
+                       || Session["userRole"]?.ToString() == "أدمن")
+                    {
+                        <a href="~/Admin/PendingIssues">
+                            <span class="icon-box blue"><i class="fas fa-hands-helping"></i></span>
+                            طلبات المساعدة
+                        </a>
+                    }
+
+                    if (Session["userRole"]?.ToString() == "أدمن")
+                    {
+                        <a href="~/Admin/ManageRequests">
+                            <span class="icon-box green"><i class="fas fa-user-plus"></i></span>
+                            طلبات الانضمام
+                        </a>
+                        <a href="~/Admin/AddCourse">
+                            <span class="icon-box green"> <i class="fas fa-book-medical"></i></span>
+                            التحكم بالمواد
+                        </a>
+
+                    }
+                    <a href="~/File/UploadHistory">
+                        <span class="icon-box purple"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                        سجل الرفع
+                    </a>
+                    <div class="dropdown-divider"></div>
+
+                    <a href="@Url.Action("logout", "Welcome")" class="logout">
+                        <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                    </a>
+
+
+                }
+                else
+                {
+                    <a href="@Url.Action("login","Welcome")" class="logout">
+                        <i class="fas fa-sign-in-alt"></i>تسجيل الدخول
+                    </a>
+                }
+            </div>
+        </div>
+    </nav>
+    @RenderBody()
+
+
+
+    <button id="chatbot-toggler">
+        <span><i class="fas fa-robot"></i></span>
+
+    </button>
+
+    <div class="chatbot-popup" id="chatPopup">
+        <div class="chat-header">
+            <div class="header-info">
+                <i class="fas fa-robot chatbot-logo"></i>
+                <h2 class="logo-text">المساعد الذكي</h2>
+            </div>
+            <button type="button" title="محادثة جديدة" id="clear-chat-btn" class="clear-chat-btn"> <i class="fa-solid fa-arrow-up-right-from-square"></i> </button>
+        </div>
+
+
+
+        <div class="chat-body">
+            <div class="message bot-message thinking">
+                <i class="fas fa-robot bot-avatar"></i>
+
+                <div class="message-text">
+                    مرحبا 😊 <br />
+                    كيف يمكنني مساعدتك اليوم ؟
+                </div>
+            </div>
+            <div class="message user-message">
+
+            </div>
+        </div>
+
+
+        <div class="chat-footer">
+            <form action="#" class="chat-form">
+                <textarea placeholder="ابدأ...." class="message-input" required></textarea>
+                <div class="chat-controls">
+
+
+
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="file-input" hidden>
+                        <img src="#">
+                        <button type="button" title="أضف صورة" id="file-upload"><i class="fas fa-paperclip"></i></button>
+
+                    </div>
+
+                    <button type="submit" id="send-message"><i class="fas fa-arrow-up"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+
+    <div id="delete-confirm-modal" class="custom-modal-overlay">
+        <div class="glass-modal-card">
+            <div class="modal-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>تأكيد الحذف</h3>
+            <p>هل أنت متأكد من رغبتك في الحذف نهائياً؟ لا يمكن التراجع عن هذه الخطوة.</p>
+            <div class="modal-buttons">
+                <button id="btn-confirm-delete" class="modal-btn confirm-btn">نعم، احذف</button>
+                <button id="btn-cancel-delete" class="modal-btn cancel-btn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDropdown() {
+            const menu = document.getElementById("dropdownMenu");
+            menu.classList.toggle("show");
+        }
+
+        window.addEventListener("click", function (e) {
+            if (!e.target.closest('.user-menu')) {
+                document.getElementById("dropdownMenu").classList.remove("show");
+            }
+        });
+    </script>
+
+
+    <div id="custom-toast" class="custom-toast">
+        <span id="toast-icon" class="toast-icon">⚠️</span>
+        <span id="toast-message" class="toast-message"></span>
+    </div>
+
+    <style>
+       
+        .custom-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 25px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 9999;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+            .custom-toast.show {
+                transform: translateX(-50%) translateY(0);
+            }
+
+        .toast-icon {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+       
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+           
+            .custom-modal-overlay.open {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+
+        .glass-modal-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            color: white;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .custom-modal-overlay.open .glass-modal-card {
+            transform: scale(1);
+        }
+
+       
+        .modal-icon {
+            width: 55px;
+            height: 55px;
+            background: rgba(255, 71, 87, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+
+            .modal-icon i {
+                color: #ff4757;
+                font-size: 1.5rem;
+            }
+
+        .glass-modal-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .glass-modal-card p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+       
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+       
+        .confirm-btn {
+            background: #ff4757;
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+        }
+
+            .confirm-btn:hover {
+                background: #ff6b7b;
+                transform: translateY(-2px);
+            }
+
+        
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+            .cancel-btn:hover {
+                background: rgba(255, 255, 255, 0.15);
+            }
+    </style>
+
+    <script>
+
+        
+        let pendingForm = null;
+
+       
+        function showToast(message, icon = "⚠️") {
+
+            const toast = document.getElementById("custom-toast");
+            const toastMessage = document.getElementById("toast-message");
+            const toastIcon = document.getElementById("toast-icon");
+
+            if (toast && toastMessage && toastIcon) {
+
+                toastMessage.innerText = message;
+                toastIcon.innerText = icon;
+
+                toast.classList.add("show");
+
+                setTimeout(() => {
+                    toast.classList.remove("show");
+                }, 4000);
+            }
+        }
+
+       
+        document.addEventListener("submit", async function (e) {
+
+            const form = e.target;
+
+            if (!form.classList.contains("ajax-form"))
+                return;
+
+            // حذف
+            if (form.classList.contains("delete-form") &&
+                !form.dataset.confirmed) {
+
+                e.preventDefault();
+
+                pendingForm = form;
+
+                document
+                    .getElementById("delete-confirm-modal")
+                    .classList.add("open");
+
+                return;
+            }
+
+            e.preventDefault();
+
+            const submitBtn =
+                form.querySelector('[type="submit"], .submit-ajax-btn');
+
+            const originalBtnHtml = submitBtn.innerHTML;
+
+            const formData = new FormData(form);
+
+            const searchInput =
+                document.getElementById("search-input") ||
+                document.querySelector('input[name="search"]');
+
+            const currentSearchWord =
+                searchInput ? searchInput.value : null;
+
+            if (currentSearchWord && !formData.has('search')) {
+
+                formData.append('search', currentSearchWord);
+            }
+
+            submitBtn.disabled = true;
+
+            try {
+
+                const response = await fetch(form.action, {
+                    method: form.method || 'POST',
+                    body: formData
+                });
+
+                let data;
+
+                try {
+                    data = await response.json();
+                }
+                catch {
+
+                    const html = await response.text();
+
+                    showToast("تمت العملية بنجاح", "✅");
+
+                    const container =
+                        document.getElementById("files-container-dynamic");
+
+                    if (container)
+                        container.innerHTML = html;
+
+                    submitBtn.disabled = false;
+
+                    return;
+                }
+
+                submitBtn.disabled = false;
+
+                if (data.message !== undefined) {
+
+                    if (data.success) {
+
+                        showToast(data.message, "✅");
+
+                        submitBtn.innerHTML =
+                            '<i class="fas fa-check"></i>';
+
+                        submitBtn.style.backgroundColor = '#28a745';
+
+                        if (
+                            form.action.toLowerCase().includes('delet') ||
+                            form.action.toLowerCase().includes('remove')
+                        ) {
+
+                            const card =
+                                form.closest('.file-card, .card, .result-card, tr');
+
+                            if (card) {
+
+                                card.style.transition = "0.4s";
+                                card.style.opacity = "0";
+
+                                setTimeout(() => {
+                                    card.remove();
+                                }, 400);
+                            }
+                        }
+                        if (form.action.toLowerCase().includes('addcourse')) {
+
+                            form.reset();
+
+                            setTimeout(() => {
+
+                                submitBtn.innerHTML = originalBtnHtml;
+
+                                submitBtn.style.backgroundColor = '';
+
+                            }, 2000);
+                        }
+
+                    } else {
+
+                        showToast(data.message, "⚠️");
+
+                        submitBtn.innerHTML = originalBtnHtml;
+
+                        submitBtn.disabled = false;
+                    }
+                }
+
+            } catch (error) {
+
+                console.log(error);
+
+                showToast("حدث خطأ في الاتصال بالسيرفر", "❌");
+
+                submitBtn.innerHTML = originalBtnHtml;
+
+                submitBtn.disabled = false;
+            }
+
+        });
+
+       
+        document.addEventListener("click", function (e) {
+
+            
+            if (e.target.closest("#btn-confirm-delete")) {
+
+                if (pendingForm) {
+
+                    pendingForm.dataset.confirmed = "true";
+
+                    document
+                        .getElementById("delete-confirm-modal")
+                        .classList.remove("open");
+
+                    pendingForm.requestSubmit();
+
+                    pendingForm = null;
+                }
+            }
+
+            
+            if (
+                e.target.id === "btn-cancel-delete" ||
+                e.target.classList.contains("custom-modal-overlay")
+            ) {
+
+                document
+                    .getElementById("delete-confirm-modal")
+                    .classList.remove("open");
+
+                pendingForm = null;
+            }
+
+        });
+
+    </script>
+    <script>
+
+        const messageInput = document.querySelector(".message-input");
+        const fileInput = document.querySelector("#file-input");
+        const sendMessageButton = document.querySelector("#send-message");
+        const chatBody = document.querySelector(".chat-body");
+        const fileUploadWrepper = document.querySelector(".file-upload-wrapper");
+        const chatbotToggler = document.querySelector("#chatbot-toggler");
+
+        const clearChatBtn = document.querySelector("#clear-chat-btn");
+
+
+        /*هاذ حدث حذف المحادثة الحالية وببلش محادثة جديدة*/
+        clearChatBtn.addEventListener("click", async function () {
+
+            try {
+
+                const response = await fetch('/AI/ClearChat', {
+                    method: 'GET'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+
+
+                    chatBody.innerHTML = `
+                                            <div class="message bot-message" >
+                            <i class="fas fa-robot bot-avatar"></i>
+
+                            <div class="message-text">
+                                مرحبا 😊 <br />
+                                كيف يمكنني مساعدتك اليوم ؟
+                            </div>
+                            </div >
+                                            `;
+                }
+
+            } catch (error) {
+
+                console.log(error);
+
+            }
+
+        });
+
+
+
+
+
+        /*كائن لتخزين نص الرسالة الحالية وبيانات الملف المرفق (إن وجد) مؤقتاً قبل ما يرسالها*/
+        const userData = {
+            message: null,
+            file: {
+                data: null,
+                mime_type: null
+            }
+        }
+
+        /*دالة مساعدة لإنشاء عنصر div  جديد في المتصفح وتعبئته بالـ HTML الخاص بالرسالة*/
+        const createMessageElement = (content, ...classes) => {
+            const div = document.createElement("div");
+            div.classList.add("message", ...classes);
+            div.innerHTML = content;
+            return div;
+        }
+
+
+        /*دالة لتوليد رد الذكاء بتجيب الاجابة من الكنترولر*/
+        const generateBotResponse = async (incomingMessageDiv) => {
+
+            const messageElement = incomingMessageDiv.querySelector(".message-text");
+            const CONTROLLER_URL = '/AI/GetAnswer';
+
+            const requestOptions = {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    prompt: userData.message,
+                    fileData: userData.file.data ? userData.file.data : null,
+                    mimeType: userData.file.mime_type ? userData.file.mime_type : null
+                })
+            }
+
+            try {
+                const response = await fetch(CONTROLLER_URL, requestOptions)
+                const data = await response.json();
+                if (!response.ok) throw Error(data.error.message);
+
+                if (data.success) {
+
+                    messageElement.innerText = data.answer;
+                } else {
+                    throw Error(data.answer);
+                }
+
+            } catch (error) {
+                console.log(error);
+                messageElement.innerText = error.message || "عذرا , حدث خطأ ما يرجى المحاولة لاحقا!";
+                messageElement.style.color = "#ff0000";
+            }
+            finally {
+                userData.file = {};
+                incomingMessageDiv.classList.remove("thinking");
+                chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+            }
+        }
+
+
+        /* بوحذ رسالة المستخدم بعد مايكبس ارسال وبعرضها في المحادثة */
+        const handleOutgoingMessage = (e) => {
+            e.preventDefault(); // منع السلوك الافتراضي (مثل إعادة تحميل الصفحة)
+            userData.message = messageInput.value.trim(); // أخذ النص المدخل وحذف الفراغات الزائدة
+            if (!userData.message && !userData.file.data) return; // إذا كانت الرسالة والملف فارغين لا تفعل شيئاً
+
+            messageInput.value = ""; // تفريغ حقل الإدخال
+            fileUploadWrepper.classList.remove("file-uploaded"); // إخفاء مؤشر وجود ملف مرفوع
+
+            // تجهيز الـ HTML للرسالة (وإضافة الصورة المرفقة إن وجدت)
+            const messageContent = `<div class="message-text"></div> ${userData.file.data ?
+                `<img src="${userData.file.data}" class="attachment" />` : ""}`;
+
+            const outgoingMessageDiv = createMessageElement(messageContent, "user-message"); // إنشاء عنصر رسالة المستخدم
+            outgoingMessageDiv.querySelector(".message-text").textContent = userData.message; // إضافة نص الرسالة بأمان حمايةً من الاختراق
+            chatBody.appendChild(outgoingMessageDiv); // إضافة الرسالة إلى الشاشة
+            chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" }); // النزول لأسفل الشات
+
+            // إظهار تأثير الانتظار (النقاط الثلاث المتحركة للتفكير) بعد نصف ثانية (500 مللي ثانية)
+            setTimeout(() => {
+                const messageContent = ` <i class="fas fa-robot bot-avatar"></i>
+             <div class="message-text">
+             <div class="thinking-indicator">
+             <div class="dot"></div>
+             <div class="dot"></div>
+             <div class="dot"></div>
+             </div>
+             </div>`;
+                const incomingMessageDiv = createMessageElement(messageContent, "bot-message", "thinking");
+                chatBody.appendChild(incomingMessageDiv); // إضافة عنصر الانتظار للشاشة
+                chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+                generateBotResponse(incomingMessageDiv); // استدعاء دالة جلب رد الذكاء
+            }, 500);
+        }
+
+
+        // عند الضغط على زر Enter داخل حقل الإدخال، يتم إرسال الرسالة
+        messageInput.addEventListener("keydown", (e) => {
+            const userMessage = e.target.value.trim();
+            if (e.key === "Enter" && userMessage) {
+                handleOutgoingMessage(e);
+            }
+        });
+
+        // عند اختيار ملف لرفعه
+        fileInput.addEventListener("change", () => {
+            const file = fileInput.files[0]; // جلب الملف المختار
+            if (!file) return;
+
+            const reader = new FileReader(); // إنشاء قارئ ملفات لقراءة الملف كـ Data URL (Base64)
+            reader.onload = (e) => {
+                fileUploadWrepper.querySelector("img").src = e.target.result; // عرض الصورة المصغرة للملف المرفوع
+                fileUploadWrepper.classList.add("file-uploaded"); // إضافة كلاس لتغيير التنسيق (إظهار الصورة)
+
+                userData.file = { // حفظ بيانات الملف في المتغير المؤقت
+                    data: e.target.result,
+                    mime_type: file.type
+                }
+                fileInput.value = ""; // تفريغ الزر لإتاحة رفع نفس الملف مجدداً إن لزم الأمر
+            }
+            reader.readAsDataURL(file); // البدء في قراءة الملف
+        });
+
+        // عند النقر على زر الإرسال يتم تطبيق دالة التعامل مع الرسائل 
+        sendMessageButton.addEventListener("click", (e) => handleOutgoingMessage(e));
+
+        // عند النقر على أيقونة الرفع المخصصة، يتم محاكاة النقر على زر الرفع المخفي المخصص للنظام
+        document.querySelector("#file-upload").addEventListener("click", () => fileInput.click());
+
+        // فتح وإغلاق نافذة الـ Chatbot بالكامل عند النقر على الزر الرئيسي للتطبيق عبر تبديل كلاس بداخل الـ body
+        chatbotToggler.addEventListener("click", () => document.body.classList.toggle("show-chatbot"));
+
+
+
+
+
+    </script>
+
+</body>
+</html>
+

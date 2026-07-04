@@ -1,0 +1,181 @@
+﻿
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: black;
+    background-attachment: fixed !important;
+    min-height: 100vh;
+}
+
+
+
+
+.history-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+
+.history-header {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+    .history-header h1 {
+        font-size: 2rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: center;
+        margin: 0;
+    }
+
+        .history-header h1 i {
+            color: orangered;
+        }
+
+
+.history-card {
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 15px;
+    overflow-x: auto;
+}
+
+
+.custom-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+    color: white;
+}
+
+    .custom-history-table obedience thead tr {
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .custom-history-table th {
+        padding: 15px;
+        color: orangered;
+        font-weight: 600;
+    }
+
+    .custom-history-table td {
+        padding: 15px;
+    }
+
+    
+    .custom-history-table tbody tr {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        transition: background 0.3s ease;
+    }
+
+        .custom-history-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+
+.file-info-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+    .file-info-cell i {
+        color: #ff4757;
+        font-size: 1.1rem;
+    }
+
+.file-name-text {
+    max-width: 250px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+.type-badge {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+
+.course-text {
+    color: palegoldenrod;
+}
+
+.date-text {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+
+.actions-cell {
+    text-align: center;
+   
+}
+
+.delete-history-btn {
+    background: rgba(255, 71, 87, 0.15);
+    border: 1px solid rgba(255, 71, 87, 0.3);
+    color: #ff4757;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+    .delete-history-btn:hover {
+        background: #ff4757;
+        color: white;
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+    }
+
+
+
+.actions-wrapper {
+    display: flex;
+    justify-content: center;
+    gap: 8px; 
+}
+
+
+.view-history-btn {
+    background: rgba(79, 172, 254, 0.15);
+    border: 1px solid rgba(79, 172, 254, 0.3);
+    color: #00f2fe;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+   
+    .view-history-btn:hover {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0, 242, 254, 0.3);
+    }

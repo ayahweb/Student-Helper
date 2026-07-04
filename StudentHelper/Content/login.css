@@ -1,0 +1,125 @@
+﻿
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+.login-page {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: black;
+}
+
+
+.login-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.login-card {
+    width: 400px;
+    padding: 40px 30px;
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(254, 62,1 , 0.4);
+    backdrop-filter: blur(15px);
+    text-align: center;
+    color: #fff;
+    box-shadow: -12px 12px 12px  rgba(264,210,174,0.3);
+}
+
+
+.login-title {
+    font-size: 28px;
+    margin-bottom: 30px;
+    font-weight: 900;
+}
+
+
+.input-field {
+    margin-bottom: 20px;
+    text-align: right;
+    padding:4px 25px;
+}
+
+    .input-field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #ddd;
+    }
+
+    .input-field input {
+        width: 100%;
+        padding: 15px;
+        border-radius: 30px;
+        border: 1px solid rgba(254, 62,1, 0.4);
+        outline: none;
+        background: #eee;
+        font-size: 14px;
+        transition: 0.3s;
+    }
+
+        .input-field input:focus {
+            box-shadow: 0 0 10px orangered;
+        }
+
+
+.submit-btn {
+    width: 150px;
+    padding: 12px;
+    border-radius: 30px;
+    border: 1px solid rgba(254, 62,1, 0.4);
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+    .submit-btn:hover {
+    transform: translateY(-3px);
+    opacity: 0.9;
+   background-color:orangered;
+    }
+
+
+.login-footer {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+    .login-footer a {
+        color: #00eaff;
+        text-decoration: none;
+    }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+.home-link {
+    display: block;
+    margin-top: 10px;
+    color: #ccc;
+}
+.error-msg {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #f5c6cb;
+    margin-bottom: 15px;
+    text-align: center;
+}

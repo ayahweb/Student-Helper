@@ -1,0 +1,113 @@
+﻿
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cairo', sans-serif;
+    
+}
+.singup-page {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: black;
+}
+
+
+.auth-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    border: 2px solid rgba(254, 62,1, 0.4);
+    border-radius: 25px;
+    padding: 30px 30px;
+    width: 400px;
+    text-align: center;
+    box-shadow: -12px 12px 12px rgba(264,210,174,0.3);
+    color: white;
+}
+
+.auth-title {
+    font-size: 2rem;
+    margin-bottom: 25px;
+    font-weight: 800;
+}
+
+
+.input-group {
+    margin-bottom: 10px;
+    text-align: right;
+    padding: 4px 25px;
+}
+
+    .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #ddd;
+    }
+
+    .input-group input {
+        width: 100%;
+        padding: 15px;
+        border-radius: 30px;
+        border: 1px solid rgba(254, 62,1, 0.4);
+        outline: none;
+        background: #eee;
+        font-size: 14px;
+        transition: 0.3s;
+    }
+
+
+        .input-group input:focus {
+            box-shadow: 0 0 10px orangered;
+        }
+
+
+.btn-submit {
+    width: 150px;
+    padding: 12px;
+    border-radius: 30px;
+    border: 1px solid rgba(254, 62,1, 0.4);
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        opacity: 0.9;
+        background-color: orangered;
+    }
+
+
+.auth-footer {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+    .auth-footer p {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .auth-footer a {
+        color: #00eaff;
+        text-decoration: none;
+    }
+
+.back-home {
+    display: block;
+    margin-top: 10px;
+    color: #ccc;
+}

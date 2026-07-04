@@ -1,0 +1,104 @@
+﻿@model IEnumerable<StudentHelper.Models.File>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفع الملفات </title>
+  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/upload.css" />
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📚 رفع الملفات</h1>
+            <p>قم برفع ملفاتك التعليمية بسهولة وسرعة</p>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ ملاحظة مهمة:</strong> الحجم الأقصى للملف 200 ميجابايت<br>
+            يدعم جميع الصيغ (PDF, Word, Excel, PowerPoint, Video, Audio, Images...)
+        </div>
+
+        @using (Html.BeginForm("upload", "File", FormMethod.Post, new { enctype = "multipart/form-data", @class = "custom-upload-form ajax-form" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="course">اسم المساق أو الرقم</label>
+                <input type="text" id="course" name="code" placeholder="مثال: برمجة الويب 2 او 06202103" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">تصنيف الملف</label>
+                <select id="category" name="fileType" required>
+                    <option value="" disabled selected>اختر التصنيف...</option>
+                    <option value="دوسيات">📖 دوسيات</option>
+                    <option value="محاضرات">🎓 محاضرات</option>
+                    <option value="امتحانات">📝 امتحانات</option>
+                    <option value="سلايجات">📊 سلايجات</option>
+                    <option value="أخرى">📁 أخرى</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="file">اختر الملف</label>
+                <input type="file" id="file" name="file" accept="*" required>
+                <div class="file-info">
+                    👆 اضغط هنا لاختيار الملف (الحد الأقصى 200 ميجابايت)
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn ">
+                رفع الملف الآن
+            </button>
+
+        }
+    </div>
+
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+
+    <script>
+        $(document).ready(function () {
+         
+            $("#course").autocomplete({
+                appendTo: ".form-group",
+                source: function (request, response) {
+                    $.ajax({
+                        url: "/File/Getsuggestions",
+                        type: "GET",
+                        data: { term: request.term },
+                        success: function (data) {
+                            response($.map(data, function (item) {
+                                return {
+                                    label: item.label || item.Label,
+                                    value: item.value || item.Value
+                                };
+                            }));
+                        }
+                    });
+                },
+                minLength: 1,
+                select: function (event, ui) {
+                    $("#course").val(ui.item.value); 
+                   
+                    return false;
+                }
+            });
+        });
+        
+
+
+    </script>
+</body>
+</html>

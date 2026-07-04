@@ -1,0 +1,111 @@
+﻿* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+}
+
+body {
+   
+    background-color:black;
+    height: 100vh;
+    overflow: hidden; 
+}
+
+.hero-section {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; 
+    align-items: center; 
+    text-align: center;
+    color: white;
+    padding: 0 5%;
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.8px solid orangered;
+    padding: 10px 30px;
+    border-radius: 50px;
+    font-size: .8rem;
+    margin-bottom: 2rem;
+}
+
+
+.main-heading {
+    font-size: 6.5rem; 
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+
+.sub-heading {
+    font-size: 6rem;
+    font-weight: 900;
+    opacity: 0.2; 
+    margin-top: -10px;
+    margin-bottom: 2.5rem;
+}
+
+.hero-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 600px;
+    margin-bottom: 3rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+
+.actions {
+    display: flex;
+    gap: 20px;
+}
+
+.btn-solid, .btn-outline {
+    padding: 18px 50px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-solid {
+    background-color: palegoldenrod;
+    color: orangered;
+    border:2px solid rgb(254 , 62 ,1 );
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    
+}
+
+.btn-outline {
+    background-color: orangered;
+    border: 2px solid palegoldenrod;
+    color: white;
+   
+}
+
+.btn-solid:hover {
+    transform: translateY(-3px);
+    opacity: 0.9;
+}
+.btn-outline:hover {
+    transform: translateY(-3px);
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .main-heading {
+        font-size: 3.5rem;
+    }
+
+    .sub-heading {
+        font-size: 3rem;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+}

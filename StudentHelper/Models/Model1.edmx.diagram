@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="1de2b84d2fc242dea74048888fc1042c" Name="Diagram1">
+        <EntityTypeShape EntityType="mysiteModel.Cours" Width="1.5" PointX="0.75" PointY="1.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="mysiteModel.sysdiagram" Width="1.5" PointX="0.75" PointY="4.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="mysiteModel.Reply" Width="1.5" PointX="7.25" PointY="6.5" />
+        <EntityTypeShape EntityType="mysiteModel.request" Width="1.5" PointX="5" PointY="5.625" />
+        <EntityTypeShape EntityType="mysiteModel.user" Width="1.5" PointX="5.25" PointY="1.125" />
+        <AssociationConnector Association="mysiteModel.FK_Replies_users" />
+        <AssociationConnector Association="mysiteModel.FK_requests_users" />
+        <EntityTypeShape EntityType="mysiteModel.Issue" Width="1.5" PointX="7.5" PointY="10.375" />
+        <AssociationConnector Association="mysiteModel.FK_Issues_users1" />
+        <AssociationConnector Association="mysiteModel.FK_Replies_Issues" />
+        <EntityTypeShape EntityType="mysiteModel.File" Width="1.5" PointX="3" PointY="0.875" />
+        <AssociationConnector Association="mysiteModel.FK_Files_Courses" />
+        <AssociationConnector Association="mysiteModel.Library" />
+        </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
